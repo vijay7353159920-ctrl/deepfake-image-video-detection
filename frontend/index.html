@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>  
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>DeepGuard AI | Deepfake Detection System</title>
+<style>
+/* --- BRIGHTER CYBERSECURITY NEON THEME --- */
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+body { background: #040609; color: #ffffff; min-height: 100vh; overflow-x: hidden; }
+
+/* Navbar */
+nav { display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 4rem; background: rgba(4, 6, 9, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(0, 242, 255, 0.2); position: sticky; top: 0; z-index: 100; }
+.brand { font-size: 1.6rem; font-weight: 800; letter-spacing: 1.5px; color: #00f2ff; text-transform: uppercase; text-shadow: 0 0 15px rgba(0, 242, 255, 0.7); }
+.nav-links { display: flex; gap: 2rem; }
+.nav-links a { color: #e2e8f0; text-decoration: none; font-size: 0.95rem; font-weight: 500; transition: all 0.3s; }
+.nav-links a:hover { color: #00f2ff; text-shadow: 0 0 10px rgba(0, 242, 255, 0.5); }
+
+/* Hero Section */
+.hero { text-align: center; padding: 7rem 2rem 5rem; background: radial-gradient(circle at center, #101a35 0%, #040609 70%); }
+.hero h1 { font-size: 3.5rem; font-weight: 800; margin-bottom: 1.5rem; color: #ffffff; line-height: 1.2; }
+.hero h1 span { color: #00f2ff; text-shadow: 0 0 25px rgba(0, 242, 255, 0.8); }
+.hero p { color: #cbd5e1; max-width: 650px; margin: 0 auto 3rem; line-height: 1.8; font-size: 1.2rem; }
+.btn-glow { background: #00f2ff; color: #000000; padding: 1.2rem 3rem; border: none; border-radius: 4px; font-weight: 800; font-size: 1.1rem; cursor: pointer; text-transform: uppercase; letter-spacing: 1.5px; transition: all 0.3s ease; box-shadow: 0 0 20px rgba(0, 242, 255, 0.5); text-decoration: none; display: inline-block; }
+.btn-glow:hover { transform: translateY(-3px); box-shadow: 0 0 35px rgba(0, 242, 255, 0.9); background: #ffffff; }
+
+/* Key Features */
+.features-section { padding: 4rem 4rem 6rem; text-align: center; background: #06090f; }
+.features-section h2 { color: #00f2ff; font-size: 1.8rem; font-weight: 700; margin-bottom: 3.5rem; letter-spacing: 3px; text-shadow: 0 0 10px rgba(0, 242, 255, 0.5); }
+.features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2.5rem; max-width: 1200px; margin: 0 auto; }
+.feature-card { background: #0a0f1a; padding: 3rem 2rem; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.03); transition: all 0.3s; position: relative; overflow: hidden; }
+.feature-card:hover { transform: translateY(-5px); border-color: rgba(0, 242, 255, 0.5); box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5); }
+.feature-card::after { content:''; position: absolute; bottom: 0; left: 0; width: 100%; height: 2px; background: #00f2ff; transform: scaleX(0); transition: transform 0.3s; }
+.feature-card:hover::after { transform: scaleX(1); }
+.feature-card h3 { color: #ffffff; margin-bottom: 1.2rem; font-size: 1.2rem; letter-spacing: 1px; }
+.feature-card p { color: #94a3b8; font-size: 0.95rem; line-height: 1.6; }
+
+/* App Container (The working part) */
+.app-container { max-width: 1100px; margin: 0 auto 6rem; padding: 0 2rem; scroll-margin-top: 100px; }
+.dashboard-grid { display: flex; flex-wrap: wrap; background: #0a0f1a; border-radius: 12px; border: 1px solid rgba(0, 242, 255, 0.2); overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.6); min-height: 550px; }
+.auth-section { flex: 1; padding: 3.5rem 3rem; background: #070a12; border-right: 1px solid rgba(0, 242, 255, 0.1); }
+.detector-section { flex: 2; padding: 3.5rem; }
+
+/* Forms & UI Elements */
+.auth-tabs { display: flex; gap: 1.5rem; margin-bottom: 2.5rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05); padding-bottom: 1rem; }
+.auth-tab-btn { background: transparent; border: none; color: #64748b; font-weight: 600; font-size: 1.15rem; padding: 0.5rem 0; cursor: pointer; transition: all 0.3s; position: relative; }
+.auth-tab-btn:hover { color: #ffffff; }
+.auth-tab-btn.active { color: #00f2ff; text-shadow: 0 0 10px rgba(0, 242, 255, 0.5); }
+.auth-tab-btn.active::after { content:''; position: absolute; bottom: -1rem; left: 0; width: 100%; height: 2px; background: #00f2ff; box-shadow: 0 0 10px #00f2ff; }
+.auth-panel { display: none; animation: fadeIn 0.4s ease; }
+.auth-panel.active-panel { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.input-field { width: 100%; background: #040609; border: 1px solid #1e293b; border-radius: 4px; padding: 1rem; color: white; font-size: 1rem; margin-top: 0.6rem; margin-bottom: 1.5rem; transition: all 0.2s; }
+.input-field:focus { outline: none; border-color: #00f2ff; box-shadow: 0 0 10px rgba(0, 242, 255, 0.3); background: #06090f; }
+label { font-size: 0.85rem; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 1.5px; }
+.btn-primary { background: #00f2ff; width: 100%; padding: 1.1rem; border: none; border-radius: 4px; font-weight: 800; color: #000; cursor: pointer; transition: all 0.2s; font-size: 1.05rem; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 4px 15px rgba(0, 242, 255, 0.3); }
+.btn-primary:hover { background: #ffffff; box-shadow: 0 4px 25px rgba(0, 242, 255, 0.6); transform: translateY(-1px); }
+
+.message-box { margin-top: 1rem; padding: 1rem; border-radius: 4px; font-size: 0.9rem; text-align: center; font-weight: 500; }
+.error-msg { color: #ff8080; background: rgba(255, 64, 64, 0.1); border: 1px solid rgba(255, 64, 64, 0.3); text-shadow: 0 0 5px rgba(255, 64, 64, 0.5); }
+.success-msg { color: #40ffb5; background: rgba(0, 255, 149, 0.08); border: 1px solid rgba(0, 255, 149, 0.3); text-shadow: 0 0 5px rgba(0, 255, 149, 0.5); }
+
+/* Detector UI & NEW BUTTONS */
+.detector-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.03); }
+.welcome-badge { background: rgba(0, 242, 255, 0.05); color: #00f2ff; padding: 0.6rem 1.2rem; border-radius: 4px; font-size: 0.9rem; font-weight: 600; border: 1px solid rgba(0, 242, 255, 0.2); text-shadow: 0 0 5px rgba(0, 242, 255, 0.5); }
+.welcome-badge strong { color: #ffffff; }
+
+.action-buttons { display: flex; gap: 1rem; }
+.reset-btn { background: rgba(0, 242, 255, 0.05); border: 1px solid #00f2ff; color: #00f2ff; padding: 0.5rem 1.2rem; border-radius: 4px; cursor: pointer; font-size: 0.9rem; font-weight: 600; transition: all 0.2s; text-shadow: 0 0 5px rgba(0, 242, 255, 0.5); }
+.reset-btn:hover { background: #00f2ff; color: #000; box-shadow: 0 0 15px rgba(0, 242, 255, 0.5); }
+.logout-btn { background: transparent; border: 1px solid #ff4d4d; color: #ff4d4d; padding: 0.5rem 1.2rem; border-radius: 4px; cursor: pointer; font-size: 0.9rem; font-weight: 600; transition: all 0.2s; }
+.logout-btn:hover { background: #ff4d4d; color: #000; box-shadow: 0 0 15px rgba(255, 77, 77, 0.5); }
+
+.upload-area { background: #040609; border: 2px dashed #1e293b; border-radius: 8px; padding: 4rem 2rem; text-align: center; margin-bottom: 2rem; transition: all 0.3s; cursor: pointer; }
+.upload-area:hover { border-color: #00f2ff; background: rgba(0, 242, 255, 0.03); box-shadow: 0 0 20px rgba(0, 242, 255, 0.1); }
+.upload-area div { color: #e2e8f0; font-size: 1.3rem; font-weight: 500; margin-bottom: 0.5rem; }
+
+.preview-container { display: flex; justify-content: center; margin: 2rem 0; background: #040609; border-radius: 8px; padding: 1rem; border: 1px solid #1e293b; box-shadow: inset 0 0 15px rgba(0,0,0,0.5); }
+video, img { max-width: 100%; max-height: 380px; border-radius: 4px; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+.analyze-btn { background: linear-gradient(90deg, #00f2ff, #0099ff); width: 100%; padding: 1.3rem; border: none; border-radius: 4px; font-weight: 800; color: #fff; font-size: 1.15rem; cursor: pointer; text-transform: uppercase; letter-spacing: 1.5px; transition: all 0.3s; box-shadow: 0 4px 20px rgba(0, 153, 255, 0.4); }
+.analyze-btn:hover:not(:disabled) { box-shadow: 0 4px 30px rgba(0, 242, 255, 0.7); transform: translateY(-2px); }
+.analyze-btn:disabled { opacity: 0.4; cursor: not-allowed; background: #1e293b; box-shadow: none; }
+
+.result-card { background: #040609; border-radius: 8px; padding: 2rem; margin-top: 2rem; text-align: center; border: 1px solid #1e293b; animation: fadeIn 0.5s ease; }
+.fake-badge { display: inline-block; padding: 0.6rem 1.8rem; border-radius: 4px; font-weight: 800; margin-top: 1rem; letter-spacing: 1.5px; font-size: 0.95rem; text-transform: uppercase; }
+.real { background: rgba(0, 255, 149, 0.1); color: #00ff95; border: 1px solid #00ff95; box-shadow: 0 0 15px rgba(0, 255, 149, 0.3); text-shadow: 0 0 5px rgba(0, 255, 149, 0.5); }
+.fake { background: rgba(255, 64, 64, 0.1); color: #ff4040; border: 1px solid #ff4040; box-shadow: 0 0 15px rgba(255, 64, 64, 0.3); text-shadow: 0 0 5px rgba(255, 64, 64, 0.5); }
+.confidence-bar { height: 12px; background: #1a2236; border-radius: 10px; margin: 1.5rem 0; overflow: hidden; border: 1px solid #1e293b; }
+.confidence-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #0099ff, #00f2ff); transition: width 1s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 0 15px rgba(0,242,255,0.6); }
+
+@media (max-width: 900px) { nav { padding: 1rem 2rem; } .hero h1 { font-size: 2.5rem; } .features-section { padding: 3rem 2rem; } .dashboard-grid { flex-direction: column; } .auth-section { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.05); } .nav-links { display: none; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand">DeepGuard AI</div>
+  <div class="nav-links">
+    <a href="#workspace">Detect Video/Image</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1>DeepGuard - <span>DeepFake Detection</span></h1>
+  <p>Protect yourself from digital deception with our state-of-the-art dual-brain AI technology. Upload your media and get instant cryptographic analysis.</p>
+  <a href="#workspace" class="btn-glow">Start Detection</a>
+</div>
+
+<div class="features-section">
+  <h2>KEY FEATURES</h2>
+  <div class="features-grid">
+    <div class="feature-card">
+      <h3>HIGH ACCURACY</h3>
+      <p>Our advanced ensemble AI model achieves industry-leading accuracy in detecting manipulated faces using multi-vector analysis.</p>
+    </div>
+    <div class="feature-card">
+      <h3>REAL-TIME ANALYSIS</h3>
+      <p>Get instant results with our efficient frame-extraction processing system and detailed algorithmic confidence scores.</p>
+    </div>
+    <div class="feature-card">
+      <h3>USER-FRIENDLY</h3>
+      <p>Simple drag-and-drop upload process with a secure SQLite-backed authentication system for tracking your digital forensics.</p>
+    </div>
+  </div>
+</div>
+
+<div class="app-container" id="workspace">
+  <div class="dashboard-grid">
+    
+    <div class="auth-section" id="authSection">
+      <div class="auth-tabs">
+        <button class="auth-tab-btn active" data-auth-tab="loginTab">Login</button>
+        <button class="auth-tab-btn" data-auth-tab="registerTab">Register</button>
+      </div>
+
+      <div id="loginPanelAuth" class="auth-panel active-panel">
+        <form id="loginFormAuth">
+          <label>Username</label>
+          <input type="text" class="input-field" id="loginUsername" required>
+          <label>Password</label>
+          <input type="password" class="input-field" id="loginPassword" required>
+          <button type="submit" class="btn-primary" id="loginBtn">Access System</button>
+          <div id="loginMessage" class="message-box"></div>
+        </form>
+      </div>
+
+      <div id="registerPanelAuth" class="auth-panel">
+        <form id="registerFormAuth">
+          <label>Username</label>
+          <input type="text" class="input-field" id="regUsername" required>
+          <label>Email</label>
+          <input type="email" class="input-field" id="regEmail" required>
+          <label>Password</label>
+          <input type="password" class="input-field" id="regPassword" required>
+          <button type="submit" class="btn-primary" id="regBtn">Create Account</button>
+          <div id="registerMessage" class="message-box"></div>
+        </form>
+      </div>
+    </div>
+
+    <div class="detector-section" id="detectorSection" style="display: none;">
+      <div class="detector-header">
+        <div class="welcome-badge" id="welcomeUserSpan">Session Active</div>
+        <div class="action-buttons">
+          <button class="reset-btn" id="resetBtn">🔄 New Scan</button>
+          <button class="logout-btn" id="logoutBtn">Log out</button>
+        </div>
+      </div>
+      
+      <div class="upload-area" id="uploadArea">
+        <div>📂 Click or drag & drop media</div>
+        <input type="file" id="mediaInput" accept="image/*,video/*" style="display: none;">
+        <p style="font-size: 0.8rem; color: #94a3b8; margin-top: 15px; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 500;">Supports JPG, PNG, MP4, MKV, WEBM</p>
+      </div>
+      
+      <div id="previewContainer" class="preview-container" style="display: none;"></div>
+      <button id="analyzeBtn" class="analyze-btn" disabled>Initialize AI Scan</button>
+      
+      <div id="resultArea" class="result-card" style="display: none;">
+        <div id="resultText"></div>
+        <div class="confidence-bar"><div class="confidence-fill" id="confidenceFill"></div></div>
+        <div id="confidenceValue" style="font-size:0.95rem; color: #cbd5e1; font-weight: 500;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_URL = 'http://127.0.0.1:5000';
+let currentLoggedUser = null;
+let currentFile = null;
+
+function showMessage(panel, msg, isError = true) {
+  const msgDiv = panel === 'login' ? document.getElementById('loginMessage') : document.getElementById('registerMessage');
+  if (msgDiv) {
+    msgDiv.innerText = msg;
+    msgDiv.className = `message-box ${isError ? 'error-msg' : 'success-msg'}`;
+    setTimeout(() => { if (msgDiv.innerText === msg) msgDiv.innerText = ''; }, 4000);
+  }
+}
+
+function showDetectorInterface(username) {
+  document.getElementById('authSection').style.display = 'none';
+  document.getElementById('detectorSection').style.display = 'block';
+  document.getElementById('welcomeUserSpan').innerHTML = `Secured User: <strong>${username}</strong>`;
+  resetWorkspace(); // Start with a clean workspace
+}
+
+// --- NEW FUNCTION: Clears the workspace without logging out ---
+function resetWorkspace() {
+  document.getElementById('previewContainer').style.display = 'none';
+  document.getElementById('resultArea').style.display = 'none';
+  document.getElementById('mediaInput').value = '';
+  currentFile = null;
+  const analyzeBtn = document.getElementById('analyzeBtn');
+  analyzeBtn.disabled = true;
+  analyzeBtn.innerText = 'Initialize AI Scan';
+}
+
+async function handleRegisterSubmit(e) {
+  e.preventDefault();
+  const btn = document.getElementById('regBtn');
+  btn.disabled = true; btn.innerText = "Processing...";
+
+  const payload = {
+    username: document.getElementById('regUsername').value.trim(),
+    email: document.getElementById('regEmail').value.trim(),
+    password: document.getElementById('regPassword').value
+  };
+
+  try {
+    const response = await fetch(`${API_URL}/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    
+    const data = await response.json();
+    if (response.ok) {
+      showMessage('register', `✅ Registration successful! Please login.`, false);
+      document.getElementById('registerFormAuth').reset();
+      setTimeout(() => document.querySelector('[data-auth-tab="loginTab"]').click(), 1500);
+    } else {
+      showMessage('register', `❌ ${data.error}`, true);
+    }
+  } catch (error) {
+    showMessage('register', '❌ Server connection failed.', true);
+  } finally {
+    btn.disabled = false; btn.innerText = "Create Account";
+  }
+}
+
+async function handleLoginSubmit(e) {
+  e.preventDefault();
+  const btn = document.getElementById('loginBtn');
+  btn.disabled = true; btn.innerText = "Authenticating...";
+
+  const payload = {
+    username: document.getElementById('loginUsername').value.trim(),
+    password: document.getElementById('loginPassword').value
+  };
+
+  try {
+    const response = await fetch(`${API_URL}/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    
+    const data = await response.json();
+    if (response.ok) {
+      currentLoggedUser = data.username;
+      sessionStorage.setItem("deepfake_logged_user", currentLoggedUser);
+      showMessage('login', `✅ Access Granted`, false);
+      setTimeout(() => showDetectorInterface(currentLoggedUser), 800);
+    } else {
+      showMessage('login', `❌ ${data.error}`, true);
+    }
+  } catch (error) {
+    showMessage('login', '❌ Server connection failed.', true);
+  } finally {
+    btn.disabled = false; btn.innerText = "Access System";
+  }
+}
+
+function logout() {
+  currentLoggedUser = null;
+  sessionStorage.removeItem("deepfake_logged_user");
+  document.getElementById('authSection').style.display = 'block';
+  document.getElementById('detectorSection').style.display = 'none';
+  document.getElementById('loginFormAuth').reset();
+}
+
+function setupDetectorEvents() {
+  const uploadDiv = document.getElementById('uploadArea');
+  const fileInput = document.getElementById('mediaInput');
+  
+  uploadDiv.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    
+    currentFile = file;
+    const previewDiv = document.getElementById('previewContainer');
+    previewDiv.style.display = 'flex';
+    previewDiv.innerHTML = '';
+    
+    const url = URL.createObjectURL(file);
+    const mediaElement = file.type.startsWith('image/') ? document.createElement('img') : document.createElement('video');
+    mediaElement.src = url;
+    if(mediaElement.tagName === 'VIDEO') { mediaElement.controls = true; mediaElement.autoplay = false; }
+    
+    previewDiv.appendChild(mediaElement);
+    document.getElementById('analyzeBtn').disabled = false;
+    document.getElementById('resultArea').style.display = 'none';
+  });
+  document.getElementById('analyzeBtn').addEventListener('click', runDeepfakeAnalysis);
+}
+
+async function runDeepfakeAnalysis() {
+  if (!currentFile) return;
+  const analyzeBtn = document.getElementById('analyzeBtn');
+  analyzeBtn.disabled = true; analyzeBtn.innerText = 'Analyzing Tensor Nodes...';
+  
+  const resultDiv = document.getElementById('resultArea');
+  resultDiv.style.display = 'block';
+  resultDiv.innerHTML = '<div style="text-align:center; color: #00f2ff; text-shadow: 0 0 10px #00f2ff;"> ⚙️ Running Dual-Brain Architecture...</div>';
+
+  const formData = new FormData();
+  formData.append('file', currentFile);
+  formData.append('username', currentLoggedUser); 
+
+  try {
+    const response = await fetch(`${API_URL}/analyze`, { method: 'POST', body: formData });
+    const verdict = await response.json();
+    
+    if(!response.ok) throw new Error(verdict.error);
+
+    let resultHtml = `<strong style="font-size:1.4rem; color: #fff;">${verdict.fake ? '⚠️ ANOMALY DETECTED' : '✅ MEDIA AUTHENTICATED'}</strong><br>`;
+    resultHtml += `<div class="fake-badge ${verdict.fake ? 'fake' : 'real'}">${verdict.fake ? 'FAKE/MANIPULATED' : 'REAL/TRUSTED'}</div>`;
+    
+    resultHtml += `<p style="margin-top: 1.2rem; color: #ffffff; font-weight: 600;">System Confidence Level: <span style="color: #00f2ff; text-shadow: 0 0 10px #00f2ff;">${verdict.confidence}%</span></p>`;
+
+    resultDiv.innerHTML = resultHtml;
+    resultDiv.innerHTML += `<div class="confidence-bar"><div class="confidence-fill" style="width: ${verdict.confidence}%"></div></div>`;
+    resultDiv.innerHTML += `<div style="font-size:0.9rem; color: #94a3b8; font-weight: 500;">📊 Peak Probability Match: ${verdict.rawProb}%</div>`;
+
+  } catch (error) {
+    resultDiv.innerHTML = `<div style="color: #ff8080; padding: 1.2rem; border: 1px solid rgba(255,64,64,0.4); border-radius: 4px; background: rgba(255,64,64,0.05); text-shadow: 0 0 5px rgba(255,64,64,0.5);"><strong>❌ Error:</strong> ${error.message}</div>`;
+  } finally {
+    analyzeBtn.disabled = false; analyzeBtn.innerText = 'Initialize AI Scan';
+  }
+}
+
+function initAuthTabs() {
+  const tabs = document.querySelectorAll('.auth-tab-btn');
+  const panels = { loginTab: document.getElementById('loginPanelAuth'), registerTab: document.getElementById('registerPanelAuth') };
+  tabs.forEach(btn => {
+    btn.addEventListener('click', () => {
+      Object.values(panels).forEach(p => p.classList.remove('active-panel'));
+      panels[btn.dataset.authTab].classList.add('active-panel');
+      tabs.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initAuthTabs();
+  setupDetectorEvents();
+  document.getElementById('loginFormAuth').addEventListener('submit', handleLoginSubmit);
+  document.getElementById('registerFormAuth').addEventListener('submit', handleRegisterSubmit);
+  
+  // --- NEW: Connected both buttons to their proper functions ---
+  document.getElementById('logoutBtn').addEventListener('click', logout);
+  document.getElementById('resetBtn').addEventListener('click', resetWorkspace);
+  
+  const savedUser = sessionStorage.getItem("deepfake_logged_user");
+  if (savedUser) showDetectorInterface(savedUser);
+});
+</script>
+</body>
+</html>

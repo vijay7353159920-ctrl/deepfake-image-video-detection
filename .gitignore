@@ -1,0 +1,19 @@
+# Datasets (too large for GitHub)
+backend/dataset/
+backend/mega_dataset/
+
+# Trained model weights (avoid GitHub 100 MB file limit)
+backend/models/*.h5
+*.h5
+
+# Local database & uploads
+backend/database.db
+*.db
+
+# Python & IDE files
+__pycache__/
+*.pyc
+venv/
+.venv/
+.env
+.vscode/
